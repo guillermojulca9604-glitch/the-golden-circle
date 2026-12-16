@@ -11,6 +11,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.1",
+    "@vercel/analytics": "2.0.1",
     "next": "15.5.21",
     "only": "^0.0.2",
     "react": "^19.0.0",

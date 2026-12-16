@@ -1,8 +1,8 @@
-
 import type { Metadata, Viewport } from "next"
 import Script from "next/script"
 import { Cormorant_Garamond } from "next/font/google"
 import "./globals.css"
+import VisitAnalytics from "@/components/analytics/visit-analytics"
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -75,6 +75,10 @@ export default function RootLayout({
         </Script>
 
         {children}
+
+        {process.env.VERCEL_ENV === "production" && (
+          <VisitAnalytics />
+        )}
       </body>
     </html>
   )

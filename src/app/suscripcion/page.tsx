@@ -1,3 +1,4 @@
+import { VipNotice } from "@/components/vip-notice"
 import Link from "next/link"
 import { Inter, Source_Serif_4 } from "next/font/google"
 import { redirect } from "next/navigation"
@@ -270,6 +271,7 @@ export default async function SubscriptionPage() {
   return (
     <main className="flex min-h-dvh items-center overflow-x-hidden bg-background px-4 py-[clamp(1.5rem,5vh,4rem)] text-foreground sm:px-6">
       <section className="mx-auto w-full max-w-6xl text-center">
+        <VipNotice />
         <span className="pricing-label mb-[clamp(1rem,2.5vh,1.25rem)] block text-[17px]! font-semibold tracking-[0.28em]! md:text-[18px]! md:tracking-[0.34em]!">
           Membresía privada
         </span>

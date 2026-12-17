@@ -1636,3 +1636,238 @@ section > div > .featured-card:has(.subscription-premium-button) .subscription-p
   font-size: calc(0.8125rem + var(--tgc-step));
   letter-spacing: clamp(0.18em, 0.33vw, 0.28em);
 }
+
+/* ==================================================
+   INICIO — ESPECIAL DE NAVIDAD
+   THE GOLDEN CIRCLE
+   ================================================== */
+
+@property --tgc-navidad-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --tgc-navidad-glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* SUSCRIPCIÓN Y PRICING */
+
+.tgc-vip-notice {
+  gap: 0.75em; white-space: pre-line; overflow-wrap: anywhere;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: fit-content;
+  max-width: 100%;
+
+  margin: 0 auto 28px;
+  padding: 12px 26px;
+
+  box-sizing: border-box;
+
+  border: 1px solid transparent;
+  border-radius: 13px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #090806,
+      #050504
+    ) padding-box,
+
+    conic-gradient(
+      from var(--tgc-navidad-angle),
+
+      transparent 0deg,
+      transparent 245deg,
+
+      rgba(
+        170,
+        128,
+        65,
+        var(--tgc-navidad-glow)
+      ) 290deg,
+
+      rgba(
+        222,
+        181,
+        103,
+        var(--tgc-navidad-glow)
+      ) 325deg,
+
+      rgba(
+        250,
+        218,
+        153,
+        var(--tgc-navidad-glow)
+      ) 345deg,
+
+      rgba(
+        255,
+        242,
+        204,
+        var(--tgc-navidad-glow)
+      ) 355deg,
+
+      transparent 360deg
+    ) border-box,
+
+    linear-gradient(
+      #625033,
+      #625033
+    ) border-box;
+
+  color: #E8C989;
+
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+
+  text-shadow:
+    0 1px 2px rgba(0,0,0,0.85),
+    0 0 9px rgba(218,178,100,0.22);
+
+  box-shadow:
+    0 3px 10px rgba(0,0,0,0.40),
+    0 0 18px rgba(218,178,100,0.07),
+    inset 0 1px 0 rgba(255,235,190,0.06);
+
+  pointer-events: none;
+  user-select: none;
+
+  animation:
+    tgc-navidad-orbit
+    8s
+    linear
+    infinite;
+}
+
+/* DESTELLO DORADO — MOVIMIENTO CONTINUO */
+
+@keyframes tgc-navidad-orbit {
+  0% {
+    --tgc-navidad-angle: 0deg;
+    --tgc-navidad-glow: 1;
+  }
+
+  100% {
+    --tgc-navidad-angle: 360deg;
+    --tgc-navidad-glow: 1;
+  }
+}
+
+/* CELULARES */
+
+@media (max-width: 640px) {
+  .tgc-vip-notice {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+
+    padding: 10px 16px;
+    margin-bottom: 20px;
+
+    border-radius: 11px;
+  }
+}
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+  .tgc-vip-notice {
+    animation: none;
+    --tgc-navidad-glow: 0;
+  }
+}
+
+/* ==================================================
+   FIN — ESPECIAL DE NAVIDAD
+   ================================================== */
+
+
+/* ==================================================
+   INICIO — POSICIÓN DEL ESLOGAN PROMOCIONAL
+   ================================================== */
+
+/* Aplicar únicamente cuando existe el aviso */
+
+main section.mx-auto.w-full.max-w-6xl.text-center:has(
+  > .tgc-vip-notice
+) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* MEMBRESÍA PRIVADA */
+
+main section.mx-auto.w-full.max-w-6xl.text-center:has(
+  > .tgc-vip-notice
+) > .pricing-label {
+  order: 1;
+}
+
+/* TÍTULO PRINCIPAL */
+
+main section.mx-auto.w-full.max-w-6xl.text-center:has(
+  > .tgc-vip-notice
+) > h1 {
+  order: 2;
+}
+
+/* ESLOGAN DEBAJO DEL TÍTULO */
+
+main section.mx-auto.w-full.max-w-6xl.text-center
+> .tgc-vip-notice {
+  order: 3;
+
+  margin-top: clamp(16px, 3vh, 24px);
+  margin-bottom: 0;
+}
+
+/* OCULTAR EL SUBTÍTULO SOLO CON EL AVISO ACTIVO */
+
+main section.mx-auto.w-full.max-w-6xl.text-center:has(
+  > .tgc-vip-notice
+) > h1 + p {
+  display: none;
+}
+
+/* TARJETAS DE PRECIOS */
+
+main section.mx-auto.w-full.max-w-6xl.text-center:has(
+  > .tgc-vip-notice
+) > .grid {
+  order: 4;
+
+  margin-top: clamp(22px, 4vh, 36px);
+}
+
+/* CELULARES */
+
+@media (max-width: 640px) {
+  main section.mx-auto.w-full.max-w-6xl.text-center
+  > .tgc-vip-notice {
+    margin-top: 16px;
+    margin-bottom: 0;
+  }
+
+  main section.mx-auto.w-full.max-w-6xl.text-center:has(
+    > .tgc-vip-notice
+  ) > .grid {
+    margin-top: 22px;
+  }
+}
+
+/* ==================================================
+   FIN — POSICIÓN DEL ESLOGAN PROMOCIONAL
+   ================================================== */

@@ -10,6 +10,7 @@ import { EntryGate } from "@/components/legal/entry-gate"
 export default function HomePage() {
   const contentRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const content = contentRef.current
@@ -21,17 +22,19 @@ export default function HomePage() {
     const controller = new AbortController()
     const { signal } = controller
 
-    const reveal = () => {
-      if (signal.aborted) {
+    let frame: number | null = null
+
+    const pageLoaded = new Promise<void>((resolve) => {
+      if (document.readyState === "complete") {
+        resolve()
         return
       }
 
-      window.clearTimeout(timeout)
-      controller.abort()
-      setReady(true)
-    }
+      const finish = () => resolve()
 
-    const timeout = window.setTimeout(reveal, 2500)
+      window.addEventListener("load", finish, { once: true, signal })
+      signal.addEventListener("abort", finish, { once: true })
+    })
 
     const prepareImage = async (image: HTMLImageElement) => {
       if (image.loading === "lazy") {
@@ -48,7 +51,15 @@ export default function HomePage() {
         })
       }
 
-      if (!signal.aborted && image.naturalWidth > 0 && typeof image.decode === "function") {
+      if (signal.aborted) {
+        return
+      }
+
+      if (image.naturalWidth === 0) {
+        throw new Error("No se pudo cargar una imagen.")
+      }
+
+      if (typeof image.decode === "function") {
         await image.decode()
       }
     }
@@ -59,20 +70,57 @@ export default function HomePage() {
     // El navegador calcula las fuentes usadas antes de comprobarlas.
     content.querySelector(".hero-section")?.getBoundingClientRect()
 
-    void Promise.allSettled([
+    void Promise.all([
+      pageLoaded,
       ...pending,
       document.fonts.ready,
-    ]).then(reveal)
+    ]).then(
+      () => {
+        if (signal.aborted) {
+          return
+        }
+
+        frame = window.requestAnimationFrame(() => {
+          frame = window.requestAnimationFrame(() => {
+            if (!signal.aborted) {
+              setReady(true)
+            }
+          })
+        })
+      },
+      () => {
+        if (!signal.aborted) {
+          setFailed(true)
+          controller.abort()
+        }
+      }
+    )
 
     return () => {
-      window.clearTimeout(timeout)
       controller.abort()
+
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame)
+      }
     }
   }, [])
 
   return (
     <main className="overflow-x-hidden bg-background text-foreground">
       <EntryGate />
+
+      {failed && (
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+          <p role="alert">No se pudo completar la carga.</p>
+          <button
+            type="button"
+            className="cursor-pointer text-gold underline underline-offset-4"
+            onClick={() => window.location.reload()}
+          >
+            Volver a intentar
+          </button>
+        </div>
+      )}
 
       <div
         ref={contentRef}
@@ -82,16 +130,6 @@ export default function HomePage() {
           visibility: ready ? "visible" : "hidden",
         }}
       >
-        <style>{`
-          [data-home-content="loading"] #catalogo .animate-fade-in-up {
-            animation: none;
-          }
-
-          [data-home-content="ready"] #catalogo .animate-fade-in-up {
-            animation-delay: 0s !important;
-          }
-        `}</style>
-
         <HeroSection />
         <CatalogSection />
         <FeaturedSection />

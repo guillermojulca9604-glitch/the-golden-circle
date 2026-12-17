@@ -506,6 +506,7 @@ function CatalogCard({
                     aria-hidden="true"
                     quality={100}
                     unoptimized
+                    loading="eager"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="video-mirror scale-150 object-cover opacity-60"
                   />
@@ -588,6 +589,7 @@ function CatalogCard({
                         aria-hidden="true"
                         quality={100}
                         unoptimized
+                        loading="eager"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="video-mirror scale-150 object-cover opacity-60"
                       />
@@ -606,6 +608,7 @@ function CatalogCard({
                     fill
                     quality={100}
                     unoptimized
+                    loading="eager"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className={
                       isVideoVertical
@@ -633,6 +636,7 @@ function CatalogCard({
               fill
               quality={100}
               unoptimized
+              loading="eager"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover"
               style={{
@@ -753,14 +757,10 @@ export function CatalogSection() {
 
       <div className="mx-auto grid max-w-7xl auto-rows-fr grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
         {catalogItems.map(
-          (item, index) => (
+          (item) => (
             <div
               key={item.id}
-              className="h-full animate-fade-in-up"
-              style={{
-                animationDelay:
-                  `${index * 0.1}s`,
-              }}
+              className="h-full"
             >
               <CatalogCard
                 item={item}

@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 :root {
@@ -93,20 +92,12 @@ button,
   justify-content: center;
   overflow: hidden;
   border-radius: 9999px;
-  border:
-    1px solid
-    oklch(0.78 0.12 85 / 0.34);
-
-  /*
-   * Mismo fondo oscuro e iluminado
-   * del botón Suscripción.
-   */
-
+  border: 1px solid transparent;
   background:
-    oklch(0.12 0.025 85 / 0.78);
+    linear-gradient(160deg, #16130e, #0b0a08 62%, #090806) padding-box,
+    linear-gradient(125deg, #ad915a, #594727 32%, #40331f 56%, #927542 86%, #604d2c) border-box;
   padding: 12px 24px;
-  color:
-    oklch(0.86 0.14 85);
+  color: #e3c792;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.32em;
@@ -117,18 +108,11 @@ button,
     translateZ(0)
     translateY(0);
   transform-origin: center;
-  text-shadow:
-    0 0 1px
-      oklch(0.78 0.12 85 / 0.9),
-    0 0 10px
-      oklch(0.78 0.12 85 / 0.3),
-    0 0 22px
-      oklch(0.78 0.12 85 / 0.13);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   box-shadow:
-    0 0 18px
-      oklch(0.78 0.12 85 / 0.1),
-    inset 0 1px 0
-      oklch(1 0 0 / 0.04);
+    inset 0 1px 0 rgba(255, 237, 199, 0.06),
+    0 3px 8px rgba(0, 0, 0, 0.32),
+    0 0 12px rgba(218, 178, 100, 0.055);
   transition:
     transform
       150ms
@@ -164,10 +148,7 @@ button,
 /*
  * COMPUTADORA
  *
- * Copia el aspecto hover de Suscripción:
- * fondo más dorado, texto más luminoso
- * y brillo exterior.
- *
+ * Iluminación suave al pasar el cursor.
  * No hay zoom ni desplazamiento.
  */
 
@@ -180,24 +161,13 @@ button,
     transform:
       translateZ(0)
       translateY(0);
-    border-color:
-      oklch(0.78 0.12 85 / 0.42);
-    background:
-      oklch(0.14 0.03 85 / 0.82);
-    color:
-      oklch(0.88 0.145 85);
-    text-shadow:
-      0 0 1px
-        oklch(0.78 0.12 85 / 1),
-      0 0 12px
-        oklch(0.78 0.12 85 / 0.38),
-      0 0 26px
-        oklch(0.78 0.12 85 / 0.16);
+    border-color: rgba(235, 201, 132, 0.24);
+    color: #f4dca9;
+    text-shadow: 0 0 8px rgba(232, 201, 137, 0.18);
     box-shadow:
-      0 0 22px
-        oklch(0.78 0.12 85 / 0.13),
-      inset 0 1px 0
-        oklch(1 0 0 / 0.05);
+      inset 0 1px 0 rgba(255, 237, 199, 0.10),
+      inset 0 0 18px rgba(218, 178, 100, 0.06),
+      0 0 16px rgba(218, 178, 100, 0.12);
   }
 
   /*
@@ -210,26 +180,11 @@ button,
     transform:
       translateZ(0)
       translateY(2px);
-    border-color:
-      oklch(0.78 0.12 85 / 0.38);
-    background:
-      oklch(0.095 0.018 85 / 0.9);
-    color:
-      oklch(0.88 0.145 85);
-    text-shadow:
-      0 0 1px
-        oklch(0.78 0.12 85 / 1),
-      0 0 11px
-        oklch(0.78 0.12 85 / 0.38),
-      0 0 22px
-        oklch(0.78 0.12 85 / 0.14);
+    border-color: rgba(235, 201, 132, 0.26);
+    color: #f4dca9;
     box-shadow:
-      0 0 7px
-        oklch(0.78 0.12 85 / 0.06),
-      inset 0 3px 8px
-        oklch(0 0 0 / 0.55),
-      inset 0 1px 0
-        oklch(1 0 0 / 0.025);
+      inset 0 3px 7px rgba(0, 0, 0, 0.50),
+      0 0 9px rgba(218, 178, 100, 0.09);
     transition-duration: 80ms;
   }
 }
@@ -251,26 +206,11 @@ button,
     transform:
       translateZ(0)
       translateY(2px);
-    border-color:
-      oklch(0.78 0.12 85 / 0.42);
-    background:
-      oklch(0.14 0.03 85 / 0.82);
-    color:
-      oklch(0.88 0.145 85);
-    text-shadow:
-      0 0 1px
-        oklch(0.78 0.12 85 / 1),
-      0 0 12px
-        oklch(0.78 0.12 85 / 0.38),
-      0 0 26px
-        oklch(0.78 0.12 85 / 0.16);
+    border-color: rgba(235, 201, 132, 0.26);
+    color: #f4dca9;
     box-shadow:
-      0 0 12px
-        oklch(0.78 0.12 85 / 0.12),
-      inset 0 3px 7px
-        oklch(0 0 0 / 0.34),
-      inset 0 1px 0
-        oklch(1 0 0 / 0.045);
+      inset 0 3px 7px rgba(0, 0, 0, 0.50),
+      0 0 9px rgba(218, 178, 100, 0.09);
     transition-duration: 80ms;
   }
 }
@@ -284,11 +224,9 @@ button,
     1px solid
     oklch(0.78 0.12 85 / 0.82);
   outline-offset: 4px;
-  border-color:
-    oklch(0.78 0.12 85 / 0.52);
-  box-shadow:
-    0 0 18px
-      oklch(0.78 0.12 85 / 0.14);
+  color: #f4dca9;
+  border-color: rgba(235, 201, 132, 0.32);
+  box-shadow: 0 0 14px rgba(218, 178, 100, 0.14);
 }
 
 @media (
@@ -546,11 +484,15 @@ button,
 .hero-subtitle {
   margin-top: 34px;
   color:
-    oklch(0.95 0.01 85 / 0.56);
-  font-size: 13px;
-  font-weight: 300;
+    #c8c3b9;
+  font-size: 18px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.46em;
+  letter-spacing: 0.34em;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(255, 238, 200, 0.10),
+    0 0 24px rgba(212, 175, 95, 0.08);
 }
 
 .hero-link {
@@ -1153,18 +1095,18 @@ button,
   }
 
   .hero-the {
-    font-size: 52px;
+    font-size: clamp(42px, 13vw, 56px);
     letter-spacing: 0.3em;
   }
 
   .hero-title {
-    font-size: 64px;
+    font-size: min(16.5vw, 68px);
     letter-spacing: 0.14em;
   }
 
   .hero-subtitle {
-    font-size: 10px;
-    letter-spacing: 0.32em;
+    font-size: 17px;
+    letter-spacing: 0.28em;
   }
 
   .pricing-title {
@@ -1205,22 +1147,49 @@ button,
   }
 }
 
-@media (
-  max-width: 360px
-) {
-  .hero-title {
-    font-size: clamp(46px, 15vw, 54px);
-  }
-}
+/* Portada: proporciones fluidas del título */
 
-/* Portada: tamaño del texto en celulares */
-@media (max-width: 520px) {
+@media (min-width: 520px) and (max-width: 768px) {
   .hero-the {
-    font-size: clamp(42px, 11.8vw, 46px);
+    --step: calc((100vw - 520px) / 248);
+    font-size: calc(56px + 8 * var(--step));
+    letter-spacing: min(0.36em, calc(0.3em + 4 * var(--step)));
   }
 
   .hero-title {
-    font-size: clamp(46px, 14.4vw, 56px);
+    --step: calc((100vw - 520px) / 248);
+    font-size: calc(68px + 14 * var(--step));
+    letter-spacing: min(0.22em, calc(0.14em + 7 * var(--step)));
+  }
+
+  @media (max-height: 860px) {
+    .hero-the {
+      font-size: 56px;
+    }
+
+    .hero-title {
+      font-size: calc(68px + 4 * var(--step));
+    }
+  }
+
+  @media (max-height: 780px) {
+    .hero-the {
+      font-size: calc(56px - 5 * var(--step));
+    }
+
+    .hero-title {
+      font-size: calc(68px - 2 * var(--step));
+    }
+  }
+
+  @media (max-height: 700px) {
+    .hero-the {
+      font-size: calc(56px - 7 * var(--step));
+    }
+
+    .hero-title {
+      font-size: calc(68px - 6 * var(--step));
+    }
   }
 }
 
@@ -1499,7 +1468,7 @@ button,
 
   .hero-subtitle {
     margin-top: 30px;
-    font-size: 11px;
+    font-size: 18px;
   }
 }
 
@@ -1552,7 +1521,7 @@ button,
 
   .hero-subtitle {
     margin-top: 27px;
-    font-size: 10.5px;
+    font-size: 18px;
   }
 }
 
@@ -1605,7 +1574,7 @@ button,
 
   .hero-subtitle {
     margin-top: 26px;
-    font-size: 10px;
+    font-size: 18px;
   }
 }
 
@@ -1620,4 +1589,50 @@ body::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
+}
+/* Escala tipográfica de la portada */
+.hero-section .hero-title-zone {
+  --tgc-title: min(calc(1rem + 11.5vw), clamp(4rem, 2.5rem + 5vw, 9.75rem), max(4rem, 2rem + 12vh));
+}
+
+.hero-section .hero-title {
+  font-size: var(--tgc-title);
+  letter-spacing: clamp(0.14em, 1.65vw, 0.22em);
+}
+
+.hero-section .hero-the {
+  font-size: calc(var(--tgc-title) * 0.75);
+  letter-spacing: clamp(0.3em, 2.1vw, 0.36em);
+}
+
+.hero-section .hero-subtitle {
+  font-size: clamp(1.0625rem, 1rem + 0.16vw, 1.125rem);
+  letter-spacing: clamp(0.18em, 0.85vw, 0.34em);
+}
+
+#catalogo > div:first-child > h2,
+section:has(> div > .featured-card .subscription-premium-button) > div > div:first-child > h2 {
+  font-size: clamp(1.875rem, 1.375rem + 2vw, 3rem);
+}
+
+section > div > .featured-card:has(.subscription-premium-button) {
+  --tgc-step: clamp(0rem, 0.125vw - 0.03125rem, 0.0625rem);
+}
+
+section > div > .featured-card:has(.subscription-premium-button) h3 {
+  font-size: calc(1.75rem + 8 * var(--tgc-step));
+}
+
+section > div > .featured-card:has(.subscription-premium-button) h3 + p {
+  font-size: calc(0.9375rem + var(--tgc-step));
+  line-height: calc(1.5rem + 2 * var(--tgc-step));
+}
+
+section > div > .featured-card:has(.subscription-premium-button) div:has(+ h3) > span:not(:nth-child(2)) {
+  font-size: calc(0.8125rem + 2 * var(--tgc-step));
+}
+
+section > div > .featured-card:has(.subscription-premium-button) .subscription-premium-button {
+  font-size: calc(0.8125rem + var(--tgc-step));
+  letter-spacing: clamp(0.18em, 0.33vw, 0.28em);
 }

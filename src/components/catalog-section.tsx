@@ -1,8 +1,15 @@
-
 "use client"
 
 import Image from "next/image"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { Inter } from "next/font/google"
+
+const descriptionFont =
+  Inter({
+    subsets: ["latin"],
+    weight: "400",
+    display: "swap",
+  })
 
 interface CatalogItem {
   id: number
@@ -27,23 +34,16 @@ interface CatalogItem {
   description: string
 }
 
-type VideoWithFrameCallback =
-  HTMLVideoElement & {
-    requestVideoFrameCallback?: (
-      callback: () => void
-    ) => number
-  }
-
 const catalogItems: CatalogItem[] = [
   {
     id: 1,
     type: "image",
     thumbnail:
       "/Image 2026-05-10 at 1.26.49 PM.jpeg",
-    imageBlur: 5,
-    title: "Colección Exclusiva",
+    imageBlur: 6,
+    title: "Colección Premium",
     description:
-      "Contenido premium disponible para miembros",
+      "Contenido disponible para miembros.",
   },
   {
     id: 2,
@@ -55,16 +55,16 @@ const catalogItems: CatalogItem[] = [
     /*
      * Poster inicial.
      */
-    imageBlur: 7,
+    imageBlur: 8,
 
     /*
      * Video cuando está reproduciéndose.
      */
-    videoBlur: 7,
+    videoBlur: 8,
 
     title: "Preview Especial",
     description:
-      "Adelanto exclusivo de nuevo contenido",
+      "Un pequeño adelanto de lo nuevo.",
   },
   {
     id: 3,
@@ -72,9 +72,9 @@ const catalogItems: CatalogItem[] = [
     thumbnail:
       "/photo_2026-10-30_19-44-56.jpg",
     imageBlur: 9,
-    title: "Galería Premium",
+    title: "Roces Intensos",
     description:
-      "Acceso a galería completa vía Telegram",
+      "Siempre terminan en algo más.",
   },
   {
     id: 4,
@@ -82,9 +82,9 @@ const catalogItems: CatalogItem[] = [
     thumbnail:
       "photo_2026-05-17_12-49-24.jpg",
     imageBlur: 7,
-    title: "Colección Especial",
+    title: "Sin Reservas",
     description:
-      "Contenido de edición limitada",
+      "Saben lo que quieren y van por ello.",
   },
   {
     id: 5,
@@ -96,16 +96,16 @@ const catalogItems: CatalogItem[] = [
     /*
      * Poster inicial.
      */
-    imageBlur: 7,
+    imageBlur: 8,
 
     /*
      * Video cuando está reproduciéndose.
      */
-    videoBlur: 7,
+    videoBlur: 8,
 
     title: "Detrás de Escenas",
     description:
-      "Material exclusivo del proceso creativo",
+      "Encuentros que se salieron de control.",
   },
   {
     id: 6,
@@ -113,9 +113,9 @@ const catalogItems: CatalogItem[] = [
     thumbnail:
       "/photo_2026-05-17_12-49-21.jpg",
     imageBlur: 10,
-    title: "Novedades",
+    title: "Una Más",
     description:
-      "Lo más reciente de la colección",
+      "¿Seguro que con una te basta?",
   },
 ]
 
@@ -190,34 +190,41 @@ function CatalogCard({
   const bgVideoRef =
     useRef<HTMLVideoElement>(null)
 
-  /*
-   * Indica si la intención actual
-   * del usuario es reproducir.
-   */
-  const wantsToPlayRef =
-    useRef(false)
+  const [mirrorVisible, setMirrorVisible] =
+    useState(false)
 
-  /*
-   * Evita registrar varias esperas
-   * para el mismo primer fotograma.
-   */
-  const frameRequestPendingRef =
-    useRef(false)
-
-  /*
-   * Evita volver a ocultar el video
-   * después de haberse mostrado.
-   */
-  const videoVisibleRef =
-    useRef(false)
+  const wantsToPlayRef = useRef(false)
+  const attemptRef = useRef(0)
+  const mainReadyRef = useRef(false)
+  const mirrorReadyRef = useRef(false)
+  const mirrorSyncedRef = useRef(false)
+  const mirrorFailedRef = useRef(false)
+  const videoVisibleRef = useRef(false)
+  const waitRef = useRef<number | null>(null)
 
   const isVideoVertical =
     item.orientation === "vertical" ||
     isVertical
 
+  const clearWait = () => {
+    if (waitRef.current !== null) {
+      window.clearTimeout(waitRef.current)
+      waitRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      wantsToPlayRef.current = false
+      attemptRef.current += 1
+      clearWait()
+    }
+  }, [])
+
   const pauseBothVideos = () => {
     wantsToPlayRef.current = false
-    frameRequestPendingRef.current = false
+    attemptRef.current += 1
+    clearWait()
 
     videoRef.current?.pause()
     bgVideoRef.current?.pause()
@@ -227,177 +234,178 @@ function CatalogCard({
   }
 
   const revealVideo = () => {
-    const video =
-      videoRef.current
+    const video = videoRef.current
 
-    frameRequestPendingRef.current =
-      false
-
-    /*
-     * Si el usuario pausó antes de que
-     * llegara el fotograma, mantenemos
-     * el poster y no hacemos ningún cambio.
-     */
     if (
       !video ||
       video.paused ||
+      video.readyState < 2 ||
       !wantsToPlayRef.current ||
+      !mainReadyRef.current ||
       videoVisibleRef.current
     ) {
       return
     }
 
+    clearWait()
     videoVisibleRef.current = true
     setVideoVisible(true)
   }
 
-  const revealVideoAfterFirstFrame = () => {
-    const video =
-      videoRef.current as
-        | VideoWithFrameCallback
-        | null
-
+  const checkReadiness = () => {
     if (
-      !video ||
-      videoVisibleRef.current ||
-      frameRequestPendingRef.current
+      !wantsToPlayRef.current ||
+      !mainReadyRef.current ||
+      videoVisibleRef.current
     ) {
       return
     }
 
-    frameRequestPendingRef.current =
-      true
+    if (
+      !isVideoVertical ||
+      mirrorReadyRef.current ||
+      mirrorFailedRef.current
+    ) {
+      revealVideo()
+      return
+    }
 
-    let finished = false
+    /*
+     * Si el espejo tarda, usamos el poster
+     * desenfocado como fondo provisional.
+     */
+    if (waitRef.current === null) {
+      const attempt = attemptRef.current
 
-    const finish = () => {
-      if (finished) {
+      waitRef.current = window.setTimeout(() => {
+        waitRef.current = null
+
+        if (attempt === attemptRef.current) {
+          revealVideo()
+        }
+      }, 350)
+    }
+  }
+
+  const handleMirrorError = () => {
+    mirrorFailedRef.current = true
+    mirrorReadyRef.current = false
+    setMirrorVisible(false)
+    checkReadiness()
+  }
+
+  const handlePlaying = (mirror: boolean) => {
+    const video = mirror
+      ? bgVideoRef.current
+      : videoRef.current
+
+    if (!wantsToPlayRef.current) {
+      video?.pause()
+      return
+    }
+
+    if (!video || video.paused) {
+      return
+    }
+
+    const attempt = attemptRef.current
+    const main = videoRef.current
+
+    if (mirror && main && !mirrorSyncedRef.current) {
+      mirrorSyncedRef.current = true
+
+      try {
+        if (Math.abs(video.currentTime - main.currentTime) > 0.15) {
+          video.currentTime = main.currentTime
+        }
+      } catch {
+        // Continuar con el fotograma disponible.
+      }
+    }
+
+    const ready = () => {
+      if (
+        attempt !== attemptRef.current ||
+        !wantsToPlayRef.current ||
+        video.paused ||
+        video.error ||
+        video.readyState < 2
+      ) {
         return
       }
 
-      finished = true
-      revealVideo()
-    }
-
-    /*
-     * Confirma que el navegador
-     * ya dibujó un fotograma real.
-     */
-    if (
-      video.requestVideoFrameCallback
-    ) {
-      video.requestVideoFrameCallback(
-        finish
-      )
-    }
-
-    /*
-     * Respaldo para navegadores
-     * que no admitan esa función.
-     */
-    window.setTimeout(
-      finish,
-      220
-    )
-  }
-
-  const startBackgroundVideo = () => {
-    const mainVideo =
-      videoRef.current
-
-    const backgroundVideo =
-      bgVideoRef.current
-
-    if (
-      !mainVideo ||
-      !backgroundVideo ||
-      !wantsToPlayRef.current
-    ) {
-      return
-    }
-
-    backgroundVideo.muted = true
-
-    try {
-      const difference =
-        Math.abs(
-          backgroundVideo.currentTime -
-            mainVideo.currentTime
-        )
-
-      if (difference > 0.15) {
-        backgroundVideo.currentTime =
-          mainVideo.currentTime
+      if (mirror) {
+        mirrorReadyRef.current = true
+        mirrorFailedRef.current = false
+        setMirrorVisible(true)
+      } else {
+        mainReadyRef.current = true
+        setIsStarting(false)
+        setIsPlaying(true)
       }
-    } catch {
-      /*
-       * Conserva el tiempo disponible
-       * si aún no puede sincronizar.
-       */
+
+      checkReadiness()
     }
 
-    backgroundVideo
-      .play()
-      .catch(() => {
-        /*
-         * El video principal puede
-         * continuar aunque el espejo
-         * tarde ligeramente.
-         */
-      })
+    if (typeof video.requestVideoFrameCallback === "function") {
+      video.requestVideoFrameCallback(ready)
+    } else {
+      window.requestAnimationFrame(ready)
+    }
   }
 
   const startVideo = async () => {
-    const video =
-      videoRef.current
+    const video = videoRef.current
+    const mirror = bgVideoRef.current
 
     if (!video) {
       return
     }
 
-    /*
-     * Si el navegador dejó el video
-     * en error, recuperamos su carga
-     * sin actualizar toda la página.
-     */
+    clearWait()
+
+    const attempt = ++attemptRef.current
+
+    wantsToPlayRef.current = true
+    mainReadyRef.current = false
+    mirrorReadyRef.current = false
+    mirrorSyncedRef.current = false
+    mirrorFailedRef.current = !mirror
+
+    setIsStarting(true)
+
     if (video.error) {
       video.load()
     }
 
-    wantsToPlayRef.current = true
-    setIsStarting(true)
-
     video.muted = true
 
     try {
-      await video.play()
+      const playback = video.play()
 
-      /*
-       * El usuario pudo pulsar Pausa
-       * mientras play() seguía pendiente.
-       */
-      if (!wantsToPlayRef.current) {
-        video.pause()
-        bgVideoRef.current?.pause()
+      if (mirror) {
+        mirror.muted = true
 
-        setIsStarting(false)
-        setIsPlaying(false)
+        try {
+          if (mirror.error) {
+            mirror.load()
+          }
 
-        return
+          void mirror.play().catch(() => {
+            if (attempt === attemptRef.current) {
+              handleMirrorError()
+            }
+          })
+        } catch {
+          handleMirrorError()
+        }
       }
 
-      setIsStarting(false)
-      setIsPlaying(true)
-
-      startBackgroundVideo()
-      revealVideoAfterFirstFrame()
+      await playback
     } catch {
-      wantsToPlayRef.current = false
-
-      setIsStarting(false)
-      setIsPlaying(false)
-
-      bgVideoRef.current?.pause()
+      if (attempt === attemptRef.current) {
+        handleVideoError()
+      }
     }
   }
 
@@ -439,45 +447,10 @@ function CatalogCard({
     )
   }
 
-  const handleVideoPlaying = () => {
-    /*
-     * Un evento atrasado no puede
-     * reactivar un video pausado.
-     */
-    if (!wantsToPlayRef.current) {
-      videoRef.current?.pause()
-      bgVideoRef.current?.pause()
-
-      setIsStarting(false)
-      setIsPlaying(false)
-
-      return
-    }
-
-    setIsStarting(false)
-    setIsPlaying(true)
-
-    startBackgroundVideo()
-    revealVideoAfterFirstFrame()
-  }
-
   const handleVideoPause = () => {
-    /*
-     * Ignoramos un evento de pausa
-     * atrasado si el video ya está
-     * reproduciéndose de nuevo.
-     */
-    if (!videoRef.current?.paused) {
-      return
+    if (videoRef.current?.paused && wantsToPlayRef.current) {
+      pauseBothVideos()
     }
-
-    wantsToPlayRef.current = false
-    frameRequestPendingRef.current = false
-
-    setIsStarting(false)
-    setIsPlaying(false)
-
-    bgVideoRef.current?.pause()
   }
 
   const handleVideoError = () => {
@@ -489,6 +462,7 @@ function CatalogCard({
      */
     pauseBothVideos()
 
+    setMirrorVisible(false)
     videoVisibleRef.current = false
     setVideoVisible(false)
   }
@@ -498,14 +472,14 @@ function CatalogCard({
 
   return (
     <article
-      className="relative isolate overflow-hidden rounded-2xl"
+      className="relative isolate h-full overflow-hidden rounded-2xl transition-shadow duration-500 ease-out motion-reduce:transition-none"
       style={{
         background:
-          "linear-gradient(145deg, oklch(0.115 0.012 85 / 0.96), oklch(0.075 0 0 / 0.98))",
+          "linear-gradient(145deg, #191610 0%, #0E0D0B 55%, #070706 100%) padding-box, linear-gradient(180deg, #90774B 0%, #806941 28%, #77613D 58%, #846C44 100%) border-box",
         border:
-          "1px solid oklch(0.78 0.12 85 / 0.28)",
+          "1px solid transparent",
         boxShadow:
-          "0 0 0 1px oklch(0.78 0.12 85 / 0.025), 0 0 24px oklch(0.78 0.12 85 / 0.065), 0 14px 36px oklch(0 0 0 / 0.42), inset 0 1px 0 oklch(1 0 0 / 0.035)",
+          "0 3px 8px rgba(0,0,0,0.48), 0 16px 32px rgba(0,0,0,0.54), 0 0 26px rgba(218,178,100,0.065), inset 0 -1px 0 rgba(255,228,172,0.045)",
       }}
     >
       <div className="relative aspect-4/3 overflow-hidden rounded-t-[15px] bg-black">
@@ -524,6 +498,19 @@ function CatalogCard({
                     : "opacity-0"
                 }`}
               >
+                {isVideoVertical && item.poster && !mirrorVisible && (
+                  <Image
+                    src={item.poster}
+                    alt=""
+                    fill
+                    aria-hidden="true"
+                    quality={100}
+                    unoptimized
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="video-mirror scale-150 object-cover opacity-60"
+                  />
+                )}
+
                 {isVideoVertical && (
                   <video
                     ref={bgVideoRef}
@@ -533,6 +520,9 @@ function CatalogCard({
                     muted
                     loop
                     preload="auto"
+                    onPlaying={() => handlePlaying(true)}
+                    onError={handleMirrorError}
+                    style={{ opacity: mirrorVisible ? undefined : 0 }}
                   />
                 )}
 
@@ -560,9 +550,7 @@ function CatalogCard({
                   onLoadedMetadata={
                     handleLoadedMetadata
                   }
-                  onPlaying={
-                    handleVideoPlaying
-                  }
+                  onPlaying={() => handlePlaying(false)}
                   onPause={
                     handleVideoPause
                   }
@@ -655,7 +643,7 @@ function CatalogCard({
           )}
 
         <div
-          className={`pointer-events-none absolute inset-0 z-20 bg-linear-to-t from-background/90 via-background/20 to-transparent transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-0 z-20 bg-linear-to-t from-[#0E0D0B]/95 via-[#0E0D0B]/15 to-transparent transition-opacity duration-300 ${
             item.type === "video" &&
             isPlaying &&
             videoVisible
@@ -718,14 +706,14 @@ function CatalogCard({
 
         <div className="pointer-events-none absolute inset-0 z-40 rounded-t-[15px] ring-1 ring-inset ring-gold/10" />
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-px bg-gold/15" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-px bg-linear-to-r from-transparent via-[#E6C17C]/35 to-transparent" />
       </div>
 
-      <div className="relative p-5">
-        <h3 className="mb-2 text-lg font-medium tracking-wide text-foreground">
+      <div className="relative px-5 py-4">
+        <h3 className="mb-1 text-[21px] font-medium leading-7 tracking-wide text-[#E2DCD2]">
           {item.title}
         </h3>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className={`${descriptionFont.className} text-[14px] leading-[22.75px] text-[#A6A39D]`}>
           {item.description}
         </p>
       </div>
@@ -734,7 +722,7 @@ function CatalogCard({
         <div className="h-1.5 w-1.5 rounded-full bg-gold/70 shadow-[0_0_8px_rgba(212,175,55,0.28)]" />
       </div>
 
-      <div className="pointer-events-none absolute inset-0 z-40 rounded-2xl ring-1 ring-inset ring-white/2.5" />
+      <div className="pointer-events-none absolute inset-0 z-40 rounded-[15px] shadow-[inset_0_1px_0_rgba(255,235,190,0.18),inset_1px_0_0_rgba(255,235,190,0.045)]" />
     </article>
   )
 }
@@ -746,7 +734,13 @@ export function CatalogSection() {
       className="relative px-6 py-20 md:py-32"
     >
       <div className="mx-auto mb-16 max-w-7xl text-center">
-        <span className="mb-4 block text-xs uppercase tracking-[0.4em] text-gold">
+        <span
+          className="mb-4 block text-[17px] font-semibold uppercase leading-4 tracking-[0.28em] text-[#E8C989] md:text-[18px] md:tracking-[0.34em] supports-[background-clip:text]:bg-linear-to-b supports-[background-clip:text]:from-[#FFF0C9] supports-[background-clip:text]:via-[#E8C989] supports-[background-clip:text]:to-[#C59C56] supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]!"
+          style={{
+            filter:
+              "drop-shadow(0 1px 2px rgba(0,0,0,0.85)) drop-shadow(0 0 7px rgba(212,175,95,0.22)) drop-shadow(0 0 16px rgba(212,175,95,0.10))",
+          }}
+        >
           Catálogo
         </span>
 
@@ -757,12 +751,12 @@ export function CatalogSection() {
         <div className="gold-line" />
       </div>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl auto-rows-fr grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
         {catalogItems.map(
           (item, index) => (
             <div
               key={item.id}
-              className="animate-fade-in-up"
+              className="h-full animate-fade-in-up"
               style={{
                 animationDelay:
                   `${index * 0.1}s`,

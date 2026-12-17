@@ -1,6 +1,5 @@
-
 import Link from "next/link"
-import { Source_Serif_4 } from "next/font/google"
+import { Inter, Source_Serif_4 } from "next/font/google"
 import { redirect } from "next/navigation"
 
 import { AuthTopbarSimple } from "@/components/auth-topbar-simple"
@@ -8,6 +7,13 @@ import { SessionGuard } from "@/components/session-guard"
 import { getVipPricingSettings } from "@/lib/mercadopago/plan-prices"
 import { supabaseAdmin } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
+
+const descriptionFont =
+  Inter({
+    subsets: ["latin"],
+    weight: "400",
+    display: "swap",
+  })
 
 const priceFont =
   Source_Serif_4({
@@ -103,7 +109,7 @@ function PricingPlanCard({
       }}
     >
       <div className="flex w-full flex-col">
-        <p className="pricing-label mb-4 block max-sm:mb-3">
+        <p className="pricing-label mb-4 block max-sm:mb-3 text-[16px]! font-semibold tracking-[0.3em]! max-sm:text-[12px]! max-sm:tracking-[0.16em]!">
           {label}
         </p>
 
@@ -112,7 +118,7 @@ function PricingPlanCard({
         )}
 
         <h2
-          className="text-[clamp(2rem,4vw,2.25rem)] font-light leading-tight max-sm:text-[clamp(1.65rem,7.5vw,2rem)]"
+          className="text-[clamp(2rem,4vw,2.25rem)] font-medium leading-tight max-sm:text-[clamp(1.65rem,7.5vw,2rem)]"
           style={{
             color: "#F1EEE7",
             opacity: 1,
@@ -122,7 +128,7 @@ function PricingPlanCard({
         </h2>
 
         <p
-          className="mt-4 text-sm leading-7 max-sm:mt-2 max-sm:leading-6"
+          className={`${descriptionFont.className} mt-4 text-[16px] leading-7 max-sm:mt-2 max-sm:leading-6 max-sm:text-[15px]`}
           style={{
             color: "#918F8B",
             opacity: 1,
@@ -164,7 +170,7 @@ function PricingPlanCard({
 
         <Link
           href={`/checkout?plan=${plan}`}
-          className="telegram-button subscription-premium-button mt-[clamp(1.5rem,4vh,2rem)] inline-flex w-full cursor-pointer items-center justify-center rounded-2xl px-6 py-4 text-xs uppercase tracking-[0.28em] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold max-sm:mt-4 max-sm:px-4 max-sm:tracking-[0.18em]"
+          className="telegram-button subscription-premium-button mt-[clamp(1.5rem,4vh,2rem)] inline-flex w-full cursor-pointer items-center justify-center rounded-2xl px-6 py-4 text-[13px] font-semibold leading-4 uppercase tracking-[0.28em] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold max-sm:mt-4 max-sm:px-4 max-sm:tracking-[0.18em]"
         >
           Seleccionar
         </Link>
@@ -251,13 +257,13 @@ export default async function PricingPage() {
       vipPricing.regular.quarterly
 
   return (
-    <main className="min-h-dvh overflow-x-hidden bg-background px-4 pt-11 text-foreground sm:px-6">
+    <main className="min-h-dvh overflow-x-hidden bg-background px-4 pt-11 text-foreground sm:px-6 [&>header_:is(a,button)]:font-semibold sm:[&>header_:is(a,button)]:text-[14px] max-sm:[&>header_:is(a,button)]:text-[11px]">
       <SessionGuard mode="pricing" />
       <AuthTopbarSimple compactOnMobile />
 
       <div className="flex min-h-[calc(100dvh-2.75rem)] items-center py-[clamp(1.5rem,4vh,3rem)] max-sm:items-start max-sm:py-5">
         <section className="mx-auto w-full max-w-6xl text-center">
-          <span className="pricing-label mb-[clamp(1rem,2.5vh,1.25rem)] block max-sm:mb-3">
+          <span className="pricing-label mb-[clamp(1rem,2.5vh,1.25rem)] block max-sm:mb-3 text-[17px]! font-semibold tracking-[0.28em]! md:text-[18px]! md:tracking-[0.34em]!">
             Membresía privada
           </span>
 
@@ -265,7 +271,7 @@ export default async function PricingPage() {
             Elige tu acceso
           </h1>
 
-          <p className="mx-auto mt-[clamp(1rem,3vh,1.5rem)] max-w-xl text-sm leading-7 text-muted-foreground max-sm:mt-3 max-sm:leading-6">
+          <p className={`${descriptionFont.className} mx-auto mt-[clamp(1rem,3vh,1.5rem)] max-w-xl text-[16px] leading-7 text-muted-foreground max-sm:mt-3 max-sm:leading-6 max-sm:text-[15px]`}>
             Selecciona una membresía para
             continuar con el acceso privado.
           </p>
